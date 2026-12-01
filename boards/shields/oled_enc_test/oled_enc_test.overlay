@@ -1,0 +1,72 @@
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/kscan.h>
+
+/*
+ * oled_enc_test shield overlay for Seeed XIAO nRF52840 (xiao_ble)
+ *
+ * Pin map (XIAO silkscreen -> nRF52840 GPIO):
+ *   OLED SDA = D4 = P0.04   (board default I2C, &i2c0)
+ *   OLED SCL = D5 = P0.05   (board default I2C, &i2c0)
+ *   ENC A    = D2 = P0.28   *** ASSUMED wiring, change below if needed ***
+ *   ENC B    = D3 = P0.29   *** ASSUMED wiring, change below if needed ***
+ *   ENC PUSH = D1 = P0.03   *** ASSUMED wiring, change below if needed ***
+ *
+ * To change a pin, edit the <&gpio0 NN ...> numbers:
+ *   D0=P0.02  D1=P0.03  D2=P0.28  D3=P0.29  D4=P0.04  D5=P0.05
+ *   D6=P1.11  D7=P1.12  D8=P1.13  D9=P1.14  D10=P1.15
+ * (P1.xx pins use <&gpio1 xx ...> instead of <&gpio0 xx ...>.)
+ */
+
+/ {
+	chosen {
+		zephyr,display = &oled;
+		zmk,kscan = &kscan;
+		zmk,matrix-transform = &default_transform;
+	};
+
+	default_transform: keymap_transform {
+		compatible = "zmk,matrix-transform";
+		columns = <1>;
+		rows = <1>;
+		map = <RC(0,0)>;
+	};
+
+	/* Single direct-GPIO "key": the encoder push switch on D1 (P0.03). */
+	kscan: kscan {
+		compatible = "zmk,kscan-gpio-direct";
+		label = "KSCAN";
+		input-gpios = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	/* EC11 rotary encoder: A = D2 (P0.28), B = D3 (P0.29). */
+	encoder: encoder {
+		compatible = "alps,ec11";
+		label = "ENCODER";
+		a-gpios = <&gpio0 28 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		b-gpios = <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+		resolution = <4>;
+	};
+
+	sensors {
+		compatible = "zmk,keymap-sensors";
+		sensors = <&encoder>;
+	};
+};
+
+/* SSD1306 128x32 OLED at I2C address 0x3C on the default XIAO I2C bus. */
+&i2c0 {
+	status = "okay";
+	oled: ssd1306@3c {
+		compatible = "solomon,ssd1306fb";
+		reg = <0x3c>;
+		width = <128>;
+		height = <32>;
+		segment-offset = <0>;
+		page-offset = <0>;
+		display-offset = <0>;
+		multiplex-ratio = <31>;
+		segment-remap;
+		com-invdir;
+		prechargep = <0x22>;
+	};
+};

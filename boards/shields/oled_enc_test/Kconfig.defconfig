@@ -1,0 +1,9 @@
+if SHIELD_OLED_ENC_TEST
+
+# The custom status screen (src/status_screen.c) draws text labels;
+# make sure a readable LVGL font is available when it is selected.
+config LV_FONT_MONTSERRAT_14
+	default y if ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+	depends on LVGL
+
+endif # SHIELD_OLED_ENC_TEST

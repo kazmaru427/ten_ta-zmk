@@ -1,2 +1,65 @@
 config SHIELD_OLED_ENC_TEST
 	def_bool $(shields_list_contains,oled_enc_test)
+
+if SHIELD_OLED_ENC_TEST
+
+# ---------------------------------------------------------------------------
+# LCD animation contract with the zmk-flash-tool Windows app.
+#
+# The app rewrites a marked block in oled_enc_test.conf containing exactly
+# one of the OLED_ENC_TEST_ANIM_* choice symbols below, plus
+# OLED_ENC_TEST_ANIM_SPEED / OLED_ENC_TEST_ANIM_TEXT /
+# OLED_ENC_TEST_DISPLAY_IDLE_OFF_SECS. When a mode other than NONE is
+# selected the app also selects CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM,
+# which compiles src/status_screen.c (see CMakeLists.txt).
+# ---------------------------------------------------------------------------
+
+choice OLED_ENC_TEST_ANIM_MODE
+	prompt "OLED animation mode"
+	default OLED_ENC_TEST_ANIM_NONE
+	depends on ZMK_DISPLAY
+	help
+	  Selects what the custom status screen draws on the 128x32 OLED
+	  in addition to a small battery readout. NONE keeps the stock
+	  ZMK built-in status screen (the custom screen is not built).
+
+config OLED_ENC_TEST_ANIM_NONE
+	bool "Standard status screen only"
+
+config OLED_ENC_TEST_ANIM_SCROLL
+	bool "Scrolling text"
+
+config OLED_ENC_TEST_ANIM_BOUNCE
+	bool "Bouncing logo box"
+
+config OLED_ENC_TEST_ANIM_BARS
+	bool "Bar graph animation"
+
+endchoice
+
+config OLED_ENC_TEST_ANIM_SPEED
+	int "Animation speed (1 = slowest, 10 = fastest)"
+	range 1 10
+	default 5
+	depends on ZMK_DISPLAY
+
+config OLED_ENC_TEST_ANIM_TEXT
+	string "Text shown by the scrolling-text animation"
+	default ""
+	depends on ZMK_DISPLAY
+	help
+	  Text scrolled across the OLED when OLED_ENC_TEST_ANIM_SCROLL is
+	  selected. If empty, a built-in default text is used.
+
+config OLED_ENC_TEST_DISPLAY_IDLE_OFF_SECS
+	int "Seconds after ZMK idle before the display blanks (0 = never)"
+	range 0 3600
+	default 0
+	depends on ZMK_DISPLAY
+	help
+	  When non-zero, the custom status screen blanks the OLED this
+	  many seconds after ZMK reports the idle activity state, and
+	  unblanks on the next activity. Only applies while a custom
+	  (animation) screen is selected.
+
+endif # SHIELD_OLED_ENC_TEST
